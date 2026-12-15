@@ -5,4 +5,4 @@ google-cloud-securitycenter>=1.46.0,<2
 google-cloud-logging>=3.16.1,<4
 google-auth>=2.56.2,<3
 google-api-python-client>=2.198.0,<3
-urllib3>=2.6.3,<3
+urllib3>=2.8.0,<3

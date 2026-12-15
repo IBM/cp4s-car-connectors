@@ -1,9 +1,15 @@
 import unittest
 import json
-from connector import data_handler
 from unittest.mock import patch
 from tests.test_utils import inc_import_initialization, create_vertices_edges, \
     get_response, validate_all_handler, CybereasonMockResponse
+
+
+# Fixed "last model state" time (2026-11-01T00:00:00Z) used instead of the current time.
+# The mock API data in tests/mock_api/inc_create_collections.json and inc_update_collections.json
+# has malop timestamps of 1796228162669 (2026-12-02T16:16:02Z). The incremental import compares those
+# against the last model state, so using the real current time made the tests fail once that date passed.
+LAST_MODEL_STATE_ID = 1793491200000
 
 
 class TestIncrementalImportFunctions(unittest.TestCase):
@@ -29,7 +35,7 @@ class TestIncrementalImportFunctions(unittest.TestCase):
         mock_vuln = CybereasonMockResponse(200, mock_vuln_res)
 
         mock_api.side_effect = [mock_asset, mock_netwrk, mock_vuln]
-        inc_import_obj.get_data_for_delta(data_handler.get_report_time(), None)
+        inc_import_obj.get_data_for_delta(LAST_MODEL_STATE_ID, None)
 
         # Mock active edge response
         active_edges.return_value = []
@@ -73,7 +79,7 @@ class TestIncrementalImportFunctions(unittest.TestCase):
         mock_remediation_res = CybereasonMockResponse(200, remediation_status)
 
         mock_api.side_effect = [mock_asset, mock_netwrk, mock_vuln, mock_remediation_res]
-        inc_import_obj.get_data_for_delta(data_handler.get_report_time(), None)
+        inc_import_obj.get_data_for_delta(LAST_MODEL_STATE_ID, None)
 
         # Active assets in CAR DB
         active_nodes.return_value = get_response('active_car_asset.json', True)
@@ -108,7 +114,7 @@ class TestIncrementalImportFunctions(unittest.TestCase):
         mock_vuln = CybereasonMockResponse(200, mock_vuln_res)
 
         mock_api.side_effect = [mock_asset, mock_netwrk, mock_vuln, mock_asset]
-        inc_import_obj.get_data_for_delta(data_handler.get_report_time(), None)
+        inc_import_obj.get_data_for_delta(LAST_MODEL_STATE_ID, None)
         # Mock active edge response
         active_edges.return_value = []
         inc_import_obj.delete_vertices()
